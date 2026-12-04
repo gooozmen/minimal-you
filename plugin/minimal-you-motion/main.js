@@ -1,6 +1,8 @@
-/* Minimal You Motion — tells the theme where a menu came from.
-   It only measures the pressed element and sets CSS variables on the menu;
-   all the animation itself lives in the Minimal You theme (.menu.you-morph). */
+/* Minimal You Motion — companion plugin for the Minimal You theme.
+   1. Menus grow out of the element that opened them: the plugin measures the
+      pressed element and sets CSS variables; the animation lives in the theme.
+   2. The "selected" plate slides and stretches from the old item to the new one
+      (Web Animations on the theme's pseudo-element). */
 const { Plugin } = require('obsidian');
 
 const SOURCE = [
@@ -198,20 +200,10 @@ module.exports = class MinimalYouMotion extends Plugin {
     watch(window);
     this.registerEvent(this.app.workspace.on('window-open', (_ws, win) => watch(win)));
 
-    // Settings can open in its own window: hook it when it opens
-    const setting = this.app.setting;
-    if (setting && typeof setting.open === 'function') {
-      const original = setting.open;
-      const plugin = this;
-      setting.open = function (...args) {
-        const result = original.apply(this, args);
-        try {
-          const win = setting.containerEl && setting.containerEl.ownerDocument.defaultView;
-          if (win) watch(win);
-        } catch (e) { /* ignore */ }
-        return result;
-      };
-      this.register(() => { setting.open = original; });
-    }
+    // Other windows (pop-outs, the Settings window) — hook whichever window is active.
+    // watch() is idempotent, so this is cheap.
+    this.registerInterval(window.setInterval(() => {
+      if (typeof activeWindow !== 'undefined' && activeWindow && activeWindow.document) watch(activeWindow);
+    }, 500));
   }
 };
