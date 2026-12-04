@@ -1,0 +1,10 @@
+{
+	"id": "minimal-you-motion",
+	"name": "Minimal You Motion",
+	"version": "1.0.0",
+	"minAppVersion": "1.5.0",
+	"description": "Companion for the Minimal You theme: menus grow out of the button that opened them, and the selection plate slides and stretches between items.",
+	"author": "gooozmen",
+	"isDesktopOnly": false,
+	"authorUrl": "https://github.com/gooozmen/minimal-you"
+}

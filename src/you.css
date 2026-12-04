@@ -1,0 +1,1874 @@
+
+/* ==========================================================================
+   MINIMAL YOU — Material You layer on top of Minimal
+   --------------------------------------------------------------------------
+   Everything below this line overrides Minimal. One seed hue drives the
+   whole palette (like Material You dynamic color). Change it here:
+
+     body { --you-hue: 275; --you-chroma: 1; }
+
+   --you-hue     0–360   seed hue (275 = lavender, 250 = blue, 160 = mint,
+                         30 = peach, 340 = rose)
+   --you-chroma  0–1.5   how colorful (0 = pure grey, 1 = default)
+   ========================================================================== */
+
+/* @settings
+
+name: Minimal You
+id: minimal-you
+settings:
+  -
+    id: you-dynamic
+    title: Dynamic color
+    description: Generate the palette from the seed hue below instead of the Google palette
+    type: class-toggle
+  -
+    id: you-hue
+    title: Seed hue
+    description: Hue (0–360) the whole palette is generated from
+    type: variable-number-slider
+    default: 275
+    min: 0
+    max: 360
+    step: 1
+  -
+    id: you-chroma
+    title: Colorfulness
+    description: 0 = grey, 1 = default, 1.5 = vivid
+    type: variable-number-slider
+    default: 1
+    min: 0
+    max: 1.5
+    step: 0.05
+  -
+    id: you-motion
+    title: Motion speed
+    description: Multiplier for all animation durations (0 = off)
+    type: variable-number-slider
+    default: 1
+    min: 0
+    max: 2
+    step: 0.1
+  -
+    id: you-no-shell
+    title: Disable rounded app shell
+    description: Keep Minimal's flat layout instead of the floating editor card
+    type: class-toggle
+*/
+
+/* --------------------------------------------------------------------------
+   1. Tokens: shape, motion, type
+   -------------------------------------------------------------------------- */
+body {
+  --you-hue: 275;
+  --you-chroma: 1;
+  --you-motion: 1;
+
+  /* Shape scale (M3) */
+  --md-shape-xs: 6px;
+  --md-shape-s: 10px;
+  --md-shape-m: 14px;
+  --md-shape-l: 20px;
+  --md-shape-xl: 28px;
+  --md-shape-full: 999px;
+
+  /* Motion (M3 easing + durations) */
+  --md-ease: cubic-bezier(0.2, 0, 0, 1);                 /* standard */
+  --md-ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);      /* emphasized decelerate */
+  --md-ease-accel: cubic-bezier(0.3, 0, 0.8, 0.15);      /* emphasized accelerate */
+  --md-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);   /* expressive, small overshoot */
+  --md-dur-s: calc(150ms * var(--you-motion));
+  --md-dur-m: calc(250ms * var(--you-motion));
+  --md-dur-l: calc(400ms * var(--you-motion));
+  --md-dur-xl: calc(550ms * var(--you-motion));
+
+  /* Fonts — Inter (bundled with Obsidian), like Velocity; user font settings still win */
+  --font-interface-theme: Inter, "Roboto Flex", "Noto Sans", system-ui, sans-serif;
+  --font-text-theme: Inter, "Roboto Flex", "Noto Sans", system-ui, sans-serif;
+  --font-editor-theme: Inter, "Roboto Flex", "Noto Sans", system-ui, sans-serif;
+  --font-monospace-theme: "JetBrainsMono Nerd Font", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+  /* Obsidian radii */
+  --radius-s: var(--md-shape-xs);
+  --radius-m: var(--md-shape-s);
+  --radius-l: var(--md-shape-m);
+  --radius-xl: var(--md-shape-xl);
+  --input-radius: var(--md-shape-m);
+  --button-radius: var(--md-shape-full);
+  --search-input-radius: var(--md-shape-full);
+  --modal-radius: var(--md-shape-xl);
+  --menu-radius: var(--md-shape-l);
+  --tooltip-radius: var(--md-shape-s);
+  --callout-radius: var(--md-shape-l);
+  --code-radius: var(--md-shape-m);
+  --image-radius: var(--md-shape-m);
+  --checkbox-radius: var(--md-shape-xs);
+  --nav-item-radius: var(--md-shape-full);
+  --tag-radius: var(--md-shape-full);
+  --pill-radius: var(--md-shape-full);
+  --setting-items-radius: var(--md-shape-l);
+  --tab-radius: var(--md-shape-full);
+  --tab-radius-active: var(--md-shape-full);
+  --tab-curve: 0px;
+  --toggle-radius: var(--md-shape-full);
+  --toggle-thumb-radius: var(--md-shape-full);
+  --corner-shape: round;
+
+  /* Sizes */
+  --input-height: 36px;
+  --header-height: 46px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-padding: 6px 12px 6px 24px;
+  --tag-padding-x: 0.65em;
+  --tag-padding-y: 0.2em;
+  --pill-padding-x: 0.75em;
+  --pill-padding-y: 0.2em;
+  --toggle-s-width: 44px;
+  --toggle-s-thumb-width: 16px;
+  --toggle-s-thumb-height: 16px;
+  --toggle-s-border-width: 6px;
+  --checkbox-size: 18px;
+
+  /* Typography: softer, more expressive scale */
+  --line-height: 1.6;
+  --line-height-normal: 1.6;
+  --normal-weight: 400;
+  --bold-weight: 640;
+  --inline-title-size: 2em;
+  --inline-title-weight: 340;
+  --inline-title-line-height: 1.2;
+  --inline-title-margin-bottom: 1.2rem;
+  --h1-size: 2em;     --h1-weight: 340; --h1-line-height: 1.25;
+  --h2-size: 1.5em;   --h2-weight: 600; --h2-line-height: 1.3;
+  --h3-size: 1.375em; --h3-weight: 600;
+  --h4-size: 1.06em;  --h4-weight: 640;
+  --h5-size: 0.95em;  --h5-weight: 640;
+  --h6-size: 0.88em;  --h6-weight: 640;
+  --h5-variant: normal;
+  --h6-variant: normal;
+  --heading-spacing: 1.6em;
+
+  /* Blockquote */
+  --blockquote-border-thickness: 3px;
+  --blockquote-style: normal;
+
+  --callout-padding: 14px 18px;
+  --callout-title-weight: 600;
+  --callout-border-width: 0px;
+  --callout-blend-mode: normal;
+
+  --tab-font-weight: 500;
+  --status-bar-radius: var(--md-shape-full);
+  --border-width: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Color roles — generated from a single seed (OKLCH tonal palettes)
+   -------------------------------------------------------------------------- */
+.theme-dark.theme-dark {
+  --md-c: var(--you-chroma);
+  --md-h: var(--you-hue);
+
+  --md-primary: oklch(0.83 calc(0.095 * var(--md-c)) var(--md-h));
+  --md-on-primary: oklch(0.30 calc(0.10 * var(--md-c)) var(--md-h));
+  --md-primary-container: oklch(0.36 calc(0.085 * var(--md-c)) var(--md-h));
+  --md-on-primary-container: oklch(0.93 calc(0.045 * var(--md-c)) var(--md-h));
+
+  --md-secondary-container: oklch(0.34 calc(0.035 * var(--md-c)) var(--md-h));
+  --md-on-secondary-container: oklch(0.92 calc(0.025 * var(--md-c)) var(--md-h));
+
+  --md-error: oklch(0.80 calc(0.11 * max(var(--md-c), 0.6)) 25);
+  --md-on-error: oklch(0.30 0.10 25);
+  --md-error-container: oklch(0.36 calc(0.09 * max(var(--md-c), 0.6)) 25);
+  --md-on-error-container: oklch(0.92 0.04 25);
+
+  /* Neutral surfaces — slightly tinted with the seed */
+  --md-frame: oklch(0.175 calc(0.010 * var(--md-c)) var(--md-h));
+  --md-surface: oklch(0.205 calc(0.012 * var(--md-c)) var(--md-h));
+  --md-surface-container-lowest: oklch(0.155 calc(0.008 * var(--md-c)) var(--md-h));
+  --md-surface-container-low: oklch(0.225 calc(0.013 * var(--md-c)) var(--md-h));
+  --md-surface-container: oklch(0.245 calc(0.014 * var(--md-c)) var(--md-h));
+  --md-surface-container-high: oklch(0.275 calc(0.015 * var(--md-c)) var(--md-h));
+  --md-surface-container-highest: oklch(0.31 calc(0.016 * var(--md-c)) var(--md-h));
+
+  --md-on-surface: oklch(0.925 calc(0.008 * var(--md-c)) var(--md-h));
+  --md-on-surface-variant: oklch(0.80 calc(0.018 * var(--md-c)) var(--md-h));
+  --md-outline: oklch(0.60 calc(0.020 * var(--md-c)) var(--md-h));
+  --md-outline-variant: oklch(0.36 calc(0.018 * var(--md-c)) var(--md-h));
+
+  --md-inverse-surface: oklch(0.90 calc(0.010 * var(--md-c)) var(--md-h));
+  --md-inverse-on-surface: oklch(0.25 calc(0.012 * var(--md-c)) var(--md-h));
+
+  --md-shadow: rgba(0, 0, 0, 0.45);
+  --md-scrim: rgba(0, 0, 0, 0.42);
+}
+
+.theme-light.theme-light {
+  --md-c: var(--you-chroma);
+  --md-h: var(--you-hue);
+
+  --md-primary: oklch(0.50 calc(0.14 * var(--md-c)) var(--md-h));
+  --md-on-primary: oklch(1 0 0);
+  --md-primary-container: oklch(0.92 calc(0.05 * var(--md-c)) var(--md-h));
+  --md-on-primary-container: oklch(0.30 calc(0.10 * var(--md-c)) var(--md-h));
+
+  --md-secondary-container: oklch(0.915 calc(0.03 * var(--md-c)) var(--md-h));
+  --md-on-secondary-container: oklch(0.28 calc(0.04 * var(--md-c)) var(--md-h));
+
+  --md-error: oklch(0.53 calc(0.18 * max(var(--md-c), 0.6)) 25);
+  --md-on-error: oklch(1 0 0);
+  --md-error-container: oklch(0.93 calc(0.04 * max(var(--md-c), 0.6)) 25);
+  --md-on-error-container: oklch(0.32 0.11 25);
+
+  --md-frame: oklch(0.945 calc(0.012 * var(--md-c)) var(--md-h));
+  --md-surface: oklch(0.993 calc(0.004 * var(--md-c)) var(--md-h));
+  --md-surface-container-lowest: oklch(1 0 0);
+  --md-surface-container-low: oklch(0.968 calc(0.009 * var(--md-c)) var(--md-h));
+  --md-surface-container: oklch(0.955 calc(0.011 * var(--md-c)) var(--md-h));
+  --md-surface-container-high: oklch(0.935 calc(0.013 * var(--md-c)) var(--md-h));
+  --md-surface-container-highest: oklch(0.915 calc(0.014 * var(--md-c)) var(--md-h));
+
+  --md-on-surface: oklch(0.22 calc(0.010 * var(--md-c)) var(--md-h));
+  --md-on-surface-variant: oklch(0.44 calc(0.020 * var(--md-c)) var(--md-h));
+  --md-outline: oklch(0.60 calc(0.020 * var(--md-c)) var(--md-h));
+  --md-outline-variant: oklch(0.86 calc(0.016 * var(--md-c)) var(--md-h));
+
+  --md-inverse-surface: oklch(0.28 calc(0.012 * var(--md-c)) var(--md-h));
+  --md-inverse-on-surface: oklch(0.95 calc(0.010 * var(--md-c)) var(--md-h));
+
+  --md-shadow: rgba(30, 20, 60, 0.16);
+  --md-scrim: rgba(20, 16, 30, 0.32);
+}
+
+/* --------------------------------------------------------------------------
+   2b. Velocity palette (default): neutral greys, monochrome accent,
+       amber highlight. Turn on "Dynamic color" (body.you-dynamic) to use
+       the seed-hue palette above instead.
+   -------------------------------------------------------------------------- */
+body:not(.you-dynamic).theme-dark.theme-dark {
+  --md-primary: oklch(0.96 0.002 281);
+  --md-on-primary: oklch(0.22 0.002 281);
+  --md-primary-container: oklch(0.36 0.004 281);
+  --md-on-primary-container: oklch(0.93 0.002 281);
+  --md-secondary-container: oklch(1 0.02 281 / 0.075);
+  --md-on-secondary-container: oklch(0.93 0.002 281);
+  --md-error: rgb(255, 76, 82);
+  --md-on-error: oklch(0.2 0 0);
+  --md-error-container: oklch(0.38 0.11 22);
+  --md-on-error-container: oklch(0.92 0.04 22);
+  --md-highlight: oklch(0.8 0.166 82 / 0.33);
+
+  --md-frame: oklch(0.275 0.00375 281);
+  --md-surface: oklch(0.235 0.00125 281);
+  --md-surface-container-lowest: oklch(0.21 0.001 281);
+  --md-surface-container-low: oklch(0.255 0.0025 281);
+  --md-surface-container: oklch(0.275 0.00375 281);
+  --md-surface-container-high: oklch(0.3125 0.00375 281);
+  --md-surface-container-highest: oklch(0.345 0.00375 281);
+
+  --md-on-surface: oklch(0.87 0.00375 281);
+  --md-on-surface-variant: oklch(0.7125 0.00375 281);
+  --md-outline: oklch(0.525 0.0075 281);
+  --md-outline-variant: oklch(0.34 0.004 281);
+  --md-inverse-surface: oklch(0.93 0.002 281);
+  --md-inverse-on-surface: oklch(0.25 0.002 281);
+  --md-shadow: rgba(0, 0, 0, 0.45);
+  --md-scrim: rgba(0, 0, 0, 0.45);
+}
+
+body:not(.you-dynamic).theme-light.theme-light {
+  --md-primary: oklch(0.27 0.002 281);
+  --md-on-primary: oklch(0.99 0 0);
+  --md-primary-container: oklch(0.9 0.0025 281);
+  --md-on-primary-container: oklch(0.24 0.0005 281);
+  --md-secondary-container: oklch(0 0 0 / 0.0625);
+  --md-on-secondary-container: oklch(0.24 0.0005 281);
+  --md-error: rgb(233, 49, 58);
+  --md-on-error: oklch(1 0 0);
+  --md-error-container: oklch(0.93 0.04 22);
+  --md-on-error-container: oklch(0.35 0.12 22);
+  --md-highlight: oklch(0.9 0.15 81 / 0.33);
+
+  --md-frame: oklch(0.962 0.0025 281);
+  --md-surface: oklch(0.99 0.0005 281);
+  --md-surface-container-lowest: oklch(1 0 0);
+  --md-surface-container-low: oklch(0.976 0.0015 281);
+  --md-surface-container: oklch(0.962 0.0025 281);
+  --md-surface-container-high: oklch(0.92 0.0025 281);
+  --md-surface-container-highest: oklch(0.8825 0.0025 281);
+
+  --md-on-surface: oklch(0.27 0.0005 281);
+  --md-on-surface-variant: oklch(0.465 0.0105 281);
+  --md-outline: oklch(0.62 0.0105 281);
+  --md-outline-variant: oklch(0.9 0.0025 281);
+  --md-inverse-surface: oklch(0.28 0.002 281);
+  --md-inverse-on-surface: oklch(0.96 0.002 281);
+  --md-shadow: rgba(0, 0, 0, 0.12);
+  --md-scrim: rgba(0, 0, 0, 0.25);
+}
+
+/* State layers + elevation, derived from roles */
+.theme-dark.theme-dark,
+.theme-light.theme-light {
+  --md-hover: color-mix(in oklch, var(--md-on-surface) 8%, transparent);
+  --md-press: color-mix(in oklch, var(--md-on-surface) 12%, transparent);
+  --md-primary-hover: color-mix(in oklch, var(--md-primary) 10%, transparent);
+  --md-selection: color-mix(in oklch, var(--md-primary) 28%, transparent);
+  --md-card: var(--md-surface);
+  --md-field: color-mix(in oklch, var(--md-on-surface) 7%, transparent);
+  --md-field-hover: color-mix(in oklch, var(--md-on-surface) 11%, transparent);
+
+  --md-elev-1: 0 1px 2px var(--md-shadow), 0 1px 3px 1px color-mix(in srgb, var(--md-shadow) 50%, transparent);
+  --md-elev-2: 0 1px 2px var(--md-shadow), 0 2px 6px 2px color-mix(in srgb, var(--md-shadow) 50%, transparent);
+  --md-elev-3: 0 4px 8px 3px color-mix(in srgb, var(--md-shadow) 45%, transparent), 0 1px 3px var(--md-shadow);
+
+  /* ---- Remap Minimal's primitives so all of Minimal follows the palette ---- */
+  --bg1: var(--md-card);
+  --bg2: var(--md-frame);
+  --bg3: var(--md-hover);
+  --ui1: var(--md-outline-variant);
+  --ui2: color-mix(in oklch, var(--md-outline-variant) 50%, var(--md-outline));
+  --ui3: var(--md-outline);
+  --tx1: var(--md-on-surface);
+  --tx2: var(--md-on-surface-variant);
+  --tx3: var(--md-outline);
+  --tx4: var(--md-on-surface-variant);
+  --ax1: var(--md-primary);
+  --ax2: color-mix(in oklch, var(--md-primary) 85%, var(--md-on-surface));
+  --ax3: var(--md-primary);
+  --hl1: var(--md-selection);
+  --hl2: var(--md-highlight, color-mix(in oklch, var(--md-primary) 26%, transparent));
+  --sp1: var(--md-on-primary);
+
+  /* ---- Obsidian semantic variables ---- */
+  --color-accent: var(--md-primary);
+  --color-accent-1: var(--md-primary);
+  --color-accent-2: color-mix(in oklch, var(--md-primary) 85%, var(--md-on-surface));
+  --background-primary: var(--md-card);
+  --background-primary-alt: var(--md-surface-container-low);
+  --background-secondary: var(--md-frame);
+  --background-secondary-alt: var(--md-surface-container);
+  --background-modifier-hover: var(--md-hover);
+  --background-modifier-active-hover: var(--md-primary-hover);
+  --background-modifier-border: var(--md-outline-variant);
+  --background-modifier-border-hover: var(--md-outline);
+  --background-modifier-border-focus: var(--md-primary);
+  --background-modifier-form-field: var(--md-field);
+  --background-modifier-form-field-highlighted: var(--md-field-hover);
+  --background-modifier-cover: var(--md-scrim);
+  --background-modifier-error: var(--md-error);
+  --background-table-rows: var(--md-surface-container-low);
+
+  --interactive-normal: var(--md-surface-container-high);
+  --interactive-hover: var(--md-surface-container-highest);
+  --interactive-accent: var(--md-primary);
+  --interactive-accent-hover: color-mix(in oklch, var(--md-primary) 88%, var(--md-on-primary));
+
+  --text-normal: var(--md-on-surface);
+  --text-muted: var(--md-on-surface-variant);
+  --text-faint: var(--md-outline);
+  --text-accent: var(--md-primary);
+  --text-accent-hover: color-mix(in oklch, var(--md-primary) 80%, var(--md-on-surface));
+  --text-on-accent: var(--md-on-primary);
+  --text-on-accent-inverted: var(--md-on-primary);
+  --text-selection: var(--md-selection);
+  --text-highlight-bg: var(--md-highlight, color-mix(in oklch, var(--md-primary) 26%, transparent));
+  --text-highlight-bg-active: color-mix(in oklch, var(--md-primary) 40%, transparent);
+  --text-error: var(--md-error);
+  --text-bold: var(--md-on-surface);
+  --text-italic: var(--md-on-surface);
+  --text-blockquote: var(--md-on-surface-variant);
+  --text-formatting: var(--md-outline);
+
+
+  --divider-color: transparent;
+  --frame-divider-color: transparent;
+  --divider-color-hover: var(--md-outline-variant);
+
+  --titlebar-background: var(--md-frame);
+  --titlebar-background-focused: var(--md-frame);
+  --ribbon-background: var(--md-frame);
+  --ribbon-background-collapsed: var(--md-frame);
+  --tab-container-background: var(--md-frame);
+  --mobile-sidebar-background: var(--md-frame);
+  --workspace-background-translucent: color-mix(in oklch, var(--md-frame) 80%, transparent);
+
+  --tab-background-active: var(--md-secondary-container);
+  --tab-text-color: var(--md-on-surface-variant);
+  --tab-text-color-focused: var(--md-on-surface-variant);
+  --tab-text-color-active: var(--md-on-secondary-container);
+  --tab-text-color-focused-active: var(--md-on-secondary-container);
+  --tab-text-color-focused-active-current: var(--md-on-secondary-container);
+  --tab-outline-width: 0px;
+  --tab-outline-color: transparent;
+  --tab-divider-color: transparent;
+
+  --nav-item-color: var(--md-on-surface-variant);
+  --nav-item-color-hover: var(--md-on-surface);
+  --nav-item-color-active: var(--md-on-secondary-container);
+  --nav-item-color-selected: var(--md-on-secondary-container);
+  --nav-item-background-hover: var(--md-hover);
+  --nav-item-background-active: var(--md-secondary-container);
+  --nav-item-background-selected: color-mix(in oklch, var(--md-primary) 18%, transparent);
+  --nav-item-weight-active: 600;
+  --nav-collapse-icon-color: var(--md-outline);
+  --nav-collapse-icon-color-collapsed: var(--md-outline);
+  --nav-indentation-guide-color: var(--md-outline-variant);
+
+  --link-color: var(--md-primary);
+  --link-color-hover: var(--text-accent-hover);
+  --link-external-color: var(--md-primary);
+  --link-external-color-hover: var(--text-accent-hover);
+  --link-unresolved-color: var(--md-on-surface-variant);
+  --link-unresolved-opacity: 0.8;
+  --link-unresolved-decoration-color: var(--md-outline);
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --link-external-decoration: none;
+  --link-external-decoration-hover: underline;
+
+  --tag-background: var(--md-secondary-container);
+  --tag-background-hover: color-mix(in oklch, var(--md-secondary-container) 85%, var(--md-on-secondary-container));
+  --tag-color: var(--md-on-secondary-container);
+  --tag-color-hover: var(--md-on-secondary-container);
+  --tag-border-width: 0px;
+  --tag-decoration-hover: none;
+
+  --pill-background: var(--md-secondary-container);
+  --pill-background-hover: color-mix(in oklch, var(--md-secondary-container) 85%, var(--md-on-secondary-container));
+  --pill-color: var(--md-on-secondary-container);
+  --pill-color-hover: var(--md-on-secondary-container);
+  --pill-border-width: 0px;
+  --pill-color-remove: var(--md-on-secondary-container);
+
+  --checkbox-color: var(--md-primary);
+  --checkbox-color-hover: var(--md-primary);
+  --checkbox-border-color: var(--md-on-surface-variant);
+  --checkbox-border-color-hover: var(--md-on-surface);
+  --checkbox-marker-color: var(--md-on-primary);
+  --list-marker-color: var(--md-outline);
+  --list-marker-color-hover: var(--md-on-surface-variant);
+  --list-marker-color-collapsed: var(--md-primary);
+
+  --blockquote-border-color: color-mix(in oklch, var(--md-primary) 70%, transparent);
+  --blockquote-color: var(--md-on-surface-variant);
+  --quote-opening-modifier: var(--md-primary);
+  --hr-color: var(--md-outline-variant);
+  --hr-thickness: 1px;
+
+  --code-background: var(--md-surface-container);
+  --code-normal: var(--md-on-surface);
+  --code-comment: var(--md-outline);
+  --code-punctuation: var(--md-on-surface-variant);
+  --code-operator: var(--md-on-surface-variant);
+  --code-keyword: var(--md-primary);
+  --code-function: color-mix(in oklch, var(--md-primary) 55%, var(--md-on-surface));
+  --code-string: color-mix(in oklch, var(--md-primary) 30%, var(--md-on-surface-variant));
+  --code-value: var(--md-primary);
+  --code-property: var(--md-on-surface);
+  --code-tag: var(--md-primary);
+  --code-important: var(--md-error);
+  --text-code: var(--md-on-surface);
+
+  --table-border-color: var(--md-outline-variant);
+  --table-header-background: var(--md-surface-container);
+  --table-header-background-hover: var(--md-surface-container-high);
+  --table-row-background-hover: var(--md-hover);
+  --table-selection: var(--md-selection);
+  --table-selection-border-color: var(--md-primary);
+
+  --menu-background: var(--md-surface-container);
+  --menu-border-width: 0px;
+  --menu-border-color: transparent;
+  --menu-shadow: var(--md-elev-2);
+  --menu-padding: 6px;
+  --modal-background: var(--md-surface-container-high);
+  --modal-border-width: 0px;
+  --modal-border-color: transparent;
+  --modal-shadow: var(--md-elev-3);
+  --prompt-background: var(--md-surface-container);
+  --prompt-border-width: 0px;
+  --prompt-border-color: transparent;
+  --tooltip-background: var(--md-inverse-surface);
+  --tooltip-color: var(--md-inverse-on-surface);
+  --tooltip-shadow: var(--md-elev-1);
+  --status-bar-background: var(--md-surface-container-high);
+  --status-bar-text-color: var(--md-on-surface-variant);
+  --status-bar-border-width: 0;
+
+  --input-shadow: none;
+  --input-shadow-hover: none;
+  --input-border-width: 0px;
+  --input-text-bg-color: var(--md-field);
+  --dropdown-background: var(--md-field);
+  --dropdown-background-hover: var(--md-field-hover);
+
+  --setting-items-background: var(--md-surface-container);
+  --setting-items-padding-x: 18px;
+  --setting-items-border-width: 0px;
+  --setting-items-divider-color: color-mix(in oklch, var(--md-outline-variant) 70%, transparent);
+
+  --toggle-thumb-color: var(--md-outline);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: color-mix(in oklch, var(--md-outline) 45%, transparent);
+  --scrollbar-active-thumb-bg: var(--md-outline);
+
+  --graph-line: var(--md-outline-variant);
+  --graph-node: var(--md-on-surface-variant);
+  --graph-node-unresolved: var(--md-outline);
+  --graph-node-focused: var(--md-primary);
+  --graph-node-tag: var(--md-primary);
+  --graph-node-attachment: var(--md-outline);
+  --graph-text: var(--md-on-surface);
+
+  --active-line-bg: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   3. Global behaviour: selection, focus ring, smooth interaction
+   -------------------------------------------------------------------------- */
+::selection { background-color: var(--md-selection); }
+
+body :is(button:not(.clickable-icon), .nav-file-title, .nav-folder-title, .tree-item-self,
+  .workspace-tab-header-inner, .menu-item, .suggestion-item, .vertical-tab-nav-item,
+  .status-bar-item, a, .tag, .multi-select-pill,
+  .dropdown, input, textarea, .checkbox-container, .callout, .community-item) {
+  transition:
+    background-color var(--md-dur-m) var(--md-ease),
+    color var(--md-dur-m) var(--md-ease),
+    box-shadow var(--md-dur-m) var(--md-ease),
+    border-color var(--md-dur-m) var(--md-ease),
+    opacity var(--md-dur-m) var(--md-ease),
+    transform var(--md-dur-m) var(--md-ease-spring);
+}
+
+body button:not(.clickable-icon):not(:disabled):active {
+  transform: scale(0.94);
+  transition-duration: var(--md-dur-s);
+}
+
+body :is(button, .clickable-icon, a, select, .tree-item-self, .checkbox-container):focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+body :is(input, textarea):focus-visible {
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. App shell: frame + floating rounded editor cards (desktop)
+   -------------------------------------------------------------------------- */
+body:not(.is-mobile):not(.you-no-shell) .app-container,
+body:not(.is-mobile):not(.you-no-shell) .horizontal-main-container,
+body:not(.is-mobile):not(.you-no-shell) .workspace {
+  background-color: var(--md-frame);
+}
+
+body:not(.is-mobile):not(.you-no-shell) .workspace-split.mod-root,
+body:not(.is-mobile):not(.you-no-shell) .workspace-split.mod-root .workspace-split,
+body:not(.is-mobile):not(.you-no-shell) .workspace-split.mod-root .workspace-tabs {
+  background-color: var(--md-frame);
+}
+
+body:not(.is-mobile):not(.you-no-shell) .mod-root .workspace-tabs .workspace-tab-container {
+  background-color: var(--md-card);
+  border-radius: var(--md-shape-xl);
+  margin: 0 10px 10px 4px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--md-outline-variant) 40%, transparent);
+}
+body:not(.is-mobile):not(.you-no-shell) .mod-root .workspace-tabs.mod-stacked .workspace-tab-container {
+  overflow-x: auto;
+}
+
+body:not(.is-mobile):not(.you-no-shell) .mod-root .workspace-leaf,
+body:not(.is-mobile):not(.you-no-shell) .mod-root .workspace-leaf-content,
+body:not(.is-mobile):not(.you-no-shell) .mod-root .view-header,
+body:not(.is-mobile):not(.you-no-shell) .mod-root .view-content {
+  background-color: transparent;
+}
+body:not(.is-mobile):not(.you-no-shell) .mod-root .workspace-leaf-content {
+  background-color: var(--md-card);
+}
+
+/* Sidebars sit on the frame, borderless */
+body:not(.is-mobile) .workspace-split.mod-left-split,
+body:not(.is-mobile) .workspace-split.mod-right-split,
+body:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs,
+body:not(.is-mobile) .workspace-split.mod-sidedock .workspace-leaf-content,
+body:not(.is-mobile) .workspace-split.mod-sidedock .view-content,
+body:not(.is-mobile) .workspace-split.mod-sidedock .view-header,
+body:not(.is-mobile) .workspace-split.mod-sidedock .nav-header,
+body:not(.is-mobile) .workspace-split.mod-sidedock .nav-files-container,
+body:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tab-header-container,
+body:not(.is-mobile) .workspace-sidedock-vault-profile {
+  background-color: var(--md-frame);
+  border-color: transparent;
+}
+body:not(.is-mobile) .workspace-ribbon,
+body:not(.is-mobile) .workspace-ribbon.mod-left,
+body:not(.is-mobile) .workspace-ribbon.mod-left:before,
+body:not(.is-mobile) .titlebar,
+body:not(.is-mobile) .workspace-tab-header-container {
+  background-color: var(--md-frame);
+  border-color: transparent;
+}
+body:not(.is-mobile) .workspace-ribbon.mod-left { border-right: none; }
+body:not(.is-mobile) .workspace-split.mod-left-split > .workspace-leaf-resize-handle,
+body:not(.is-mobile) .workspace-split.mod-right-split > .workspace-leaf-resize-handle {
+  border: none;
+  background: transparent;
+}
+
+/* Resize handles: invisible until hovered, then a soft pill */
+body:not(.is-mobile) .workspace-leaf-resize-handle {
+  border-color: transparent !important;
+  transition: background-color var(--md-dur-m) var(--md-ease);
+}
+body:not(.is-mobile) .workspace-leaf-resize-handle:hover {
+  background-color: color-mix(in oklch, var(--md-primary) 35%, transparent);
+  border-radius: var(--md-shape-full);
+}
+
+/* --------------------------------------------------------------------------
+   6. Tabs — pill chips, no curves, no dividers
+   -------------------------------------------------------------------------- */
+.mod-root .workspace-tab-header-container .workspace-tab-header::before,
+.mod-root .workspace-tab-header-container .workspace-tab-header::after,
+.mod-root .workspace-tab-header-inner::after {
+  display: none !important;
+}
+.mod-root .workspace-tab-header-container .workspace-tab-header,
+.mod-root .workspace-tab-header-container .workspace-tab-header.is-active {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: var(--md-shape-full);
+  padding: 4px 2px;
+}
+.mod-root .workspace-tab-header-container .workspace-tab-header .workspace-tab-header-inner {
+  border-radius: var(--md-shape-full);
+  border: none;
+  background-color: transparent;
+}
+.mod-root .workspace-tab-header-inner {
+  padding-inline-start: 14px;
+  padding-inline-end: 6px;
+}
+.mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active):hover .workspace-tab-header-inner {
+  background-color: var(--md-hover);
+}
+.mod-root .workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.mod-root .workspace-tabs:not(.mod-active) .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background-color: color-mix(in oklch, var(--md-secondary-container) 55%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   7. View header
+   -------------------------------------------------------------------------- */
+.view-header-title,
+.view-header-breadcrumb {
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   8. Navigation drawer: file explorer, outline, search results
+   -------------------------------------------------------------------------- */
+.nav-files-container {
+  padding-inline: 8px;
+}
+.tree-item-self,
+.nav-file-title,
+.nav-folder-title {
+  border-radius: var(--md-shape-full);
+  min-height: 32px;
+  align-items: center;
+  margin-bottom: 1px;
+}
+.tree-item-self.is-clickable:hover,
+.nav-file-title:hover,
+.nav-folder-title:hover {
+  background-color: var(--md-hover);
+}
+.tree-item-self.is-active,
+.nav-file-title.is-active,
+.nav-folder-title.is-active,
+body:not(.is-grabbing) .tree-item-self.is-active:hover,
+body:not(.is-grabbing) .nav-file-title.is-active:hover {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 600;
+}
+.tree-item-self.is-selected,
+.nav-file-title.is-selected {
+  background-color: color-mix(in oklch, var(--md-primary) 18%, transparent);
+}
+.collapse-icon svg.svg-icon {
+  transition: transform var(--md-dur-m) var(--md-ease-spring);
+}
+.tree-item-children {
+  border-inline-start-color: var(--md-outline-variant);
+}
+.tree-item-children,
+.nav-folder-children {
+  animation: you-fade-down var(--md-dur-m) var(--md-ease-decel);
+}
+
+.workspace-sidedock-vault-profile {
+  border-top: none !important;
+}
+.workspace-drawer-vault-switcher {
+  border-radius: var(--md-shape-full);
+}
+.workspace-drawer-vault-switcher:hover {
+  background-color: var(--md-hover);
+}
+
+/* --------------------------------------------------------------------------
+   9. Status bar — floating pill
+   -------------------------------------------------------------------------- */
+body:not(.is-mobile) .status-bar {
+  --status-bar-background: var(--md-surface-container-high);
+  background-color: var(--md-surface-container-high);
+  border: none;
+  border-radius: var(--md-shape-full);
+  padding: 2px 8px;
+  box-shadow: none;
+  color: var(--md-on-surface-variant);
+}
+body:not(.is-mobile):not(.minimal-status-off):not(.you-no-shell) .status-bar {
+  bottom: 18px;
+  right: 22px;
+}
+.status-bar-item {
+  border-radius: var(--md-shape-full);
+}
+.status-bar-item.mod-clickable:hover {
+  background-color: var(--md-hover);
+}
+
+/* --------------------------------------------------------------------------
+   10. Buttons
+   -------------------------------------------------------------------------- */
+button:not(.clickable-icon) {
+  border-radius: var(--md-shape-full);
+  border: none;
+  box-shadow: none;
+  font-weight: 500;
+  padding-inline: 20px;
+  height: var(--input-height);
+  letter-spacing: 0.01em;
+}
+button:not(.clickable-icon):not(.mod-cta):not(.mod-warning):not(.mod-destructive) {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+button:not(.clickable-icon):not(.mod-cta):not(.mod-warning):not(.mod-destructive):hover {
+  background-color: color-mix(in oklch, var(--md-secondary-container) 88%, var(--md-on-secondary-container));
+  box-shadow: var(--md-elev-1);
+}
+body button.mod-cta {
+  background-color: var(--md-primary);
+  color: var(--md-on-primary);
+}
+body button.mod-cta:hover {
+  background-color: color-mix(in oklch, var(--md-primary) 90%, var(--md-on-primary));
+  box-shadow: var(--md-elev-1);
+}
+body button.mod-warning,
+body button.mod-destructive {
+  background-color: var(--md-error);
+  color: var(--md-on-error);
+  --text-color: var(--md-on-error);
+}
+body button.mod-warning:hover,
+body button.mod-destructive:hover {
+  background-color: color-mix(in oklch, var(--md-error) 90%, var(--md-on-error));
+  box-shadow: var(--md-elev-1);
+}
+body.is-mobile button.mod-warning {
+  background-color: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+
+/* Dialog layout */
+.modal:not(.mod-settings):not(.mod-community-modal):not(.mod-sidebar-layout) {
+  padding: 24px;
+}
+.modal-button-container {
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   11. Inputs, search, dropdowns
+   -------------------------------------------------------------------------- */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"],
+input[type="date"],
+input[type="datetime-local"],
+textarea {
+  background-color: var(--md-field);
+  border: none;
+  border-radius: var(--md-shape-m);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--md-on-surface);
+}
+input[type="text"]:hover,
+input[type="search"]:hover,
+textarea:hover {
+  background-color: var(--md-field-hover);
+}
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="url"]:focus,
+textarea:focus {
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+  background-color: var(--md-field);
+}
+.search-input-container input,
+.search-input-container input[type="search"],
+.search-input-container input[type="text"] {
+  border-radius: var(--md-shape-full);
+  padding-inline-start: 34px;
+  height: 38px;
+}
+.search-input-container::before {
+  inset-inline-start: 12px;
+}
+select,
+.dropdown {
+  border-radius: var(--md-shape-full);
+  border: none;
+  box-shadow: none;
+  background-color: var(--md-field);
+  padding-inline-start: 14px;
+}
+select:hover,
+.dropdown:hover {
+  background-color: var(--md-field-hover);
+  box-shadow: none;
+}
+input[type="range"] {
+  accent-color: var(--md-primary);
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--md-shape-full);
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: var(--md-primary);
+  border: none;
+  box-shadow: 0 0 0 6px transparent;
+  transition: box-shadow var(--md-dur-m) var(--md-ease), transform var(--md-dur-m) var(--md-ease-spring);
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px color-mix(in oklch, var(--md-primary) 18%, transparent);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+/* --------------------------------------------------------------------------
+   12. Switch (toggle) — M3 switch with growing thumb
+   -------------------------------------------------------------------------- */
+.checkbox-container {
+  width: 52px !important;
+  height: 32px !important;
+  background-color: var(--md-surface-container-highest);
+  box-shadow: inset 0 0 0 2px var(--md-outline);
+  outline: none;
+}
+.checkbox-container::after {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  top: 8px;
+  left: 0;
+  transform: translate3d(8px, 0, 0) !important;
+  background-color: var(--md-outline);
+  box-shadow: none;
+  opacity: 1 !important;
+  transition:
+    transform var(--md-dur-l) var(--md-ease-spring),
+    width var(--md-dur-m) var(--md-ease-spring),
+    height var(--md-dur-m) var(--md-ease-spring),
+    top var(--md-dur-m) var(--md-ease-spring),
+    background-color var(--md-dur-m) var(--md-ease) !important;
+}
+.checkbox-container.is-enabled {
+  background-color: var(--md-primary);
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+.checkbox-container.is-enabled::after {
+  width: 24px !important;
+  height: 24px !important;
+  top: 4px;
+  transform: translate3d(24px, 0, 0) !important;
+  background-color: var(--md-on-primary);
+}
+.checkbox-container:not(.is-disabled):hover::after {
+  background-color: var(--md-on-surface-variant);
+}
+.checkbox-container.is-enabled:not(.is-disabled):hover::after {
+  background-color: var(--md-primary-container);
+}
+.checkbox-container:not(.is-disabled):active::after {
+  width: 28px !important;
+  height: 28px !important;
+  top: 2px;
+  transform: translate3d(2px, 0, 0) !important;
+}
+.checkbox-container.is-enabled:not(.is-disabled):active::after {
+  transform: translate3d(22px, 0, 0) !important;
+}
+.checkbox-container.mod-small {
+  width: 40px !important;
+  height: 24px !important;
+}
+.checkbox-container.mod-small::after {
+  width: 12px !important;
+  height: 12px !important;
+  top: 6px;
+  transform: translate3d(6px, 0, 0) !important;
+}
+.checkbox-container.mod-small.is-enabled::after {
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px;
+  transform: translate3d(19px, 0, 0) !important;
+}
+
+/* --------------------------------------------------------------------------
+   13. Task checkboxes — rounded square with a pop
+   -------------------------------------------------------------------------- */
+input[type="checkbox"]:not(.checkbox-container input) {
+  border-radius: var(--md-shape-xs);
+  border-width: 2px;
+  transition:
+    background-color var(--md-dur-m) var(--md-ease),
+    border-color var(--md-dur-m) var(--md-ease),
+    box-shadow var(--md-dur-m) var(--md-ease),
+    transform var(--md-dur-l) var(--md-ease-spring);
+}
+input[type="checkbox"]:not(.checkbox-container input):hover {
+  box-shadow: 0 0 0 6px var(--md-hover);
+}
+input[type="checkbox"]:not(.checkbox-container input):checked {
+  animation: you-pop var(--md-dur-l) var(--md-ease-spring);
+}
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="x"],
+.markdown-preview-view ul > li.task-list-item.is-checked {
+  color: var(--md-outline);
+}
+
+/* --------------------------------------------------------------------------
+   14. Modals, prompts (command palette, quick switcher)
+   -------------------------------------------------------------------------- */
+.modal-bg {
+  background-color: var(--md-scrim);
+  animation: you-fade var(--md-dur-l) var(--md-ease);
+}
+.modal,
+.prompt {
+  border: none;
+  box-shadow: var(--md-elev-3);
+  animation: you-zoom-in var(--md-dur-l) var(--md-ease-decel);
+  transform-origin: 50% 30%;
+}
+.modal {
+  border-radius: var(--md-shape-xl);
+  background-color: var(--modal-background);
+}
+.prompt {
+  border-radius: var(--md-shape-xl);
+  background-color: var(--md-surface-container);
+  padding: 12px;
+  overflow: hidden;
+}
+.modal-close-button {
+  border-radius: var(--md-shape-full);
+}
+.modal-title {
+  font-weight: 500;
+  font-size: 1.35em;
+}
+.prompt-input-container {
+  border-bottom: none;
+}
+.prompt-input-container input.prompt-input,
+.prompt input.prompt-input {
+  border-radius: var(--md-shape-full);
+  background-color: var(--md-field);
+  box-shadow: none;
+  padding-inline: 20px;
+  height: 48px;
+  font-size: 1.05em;
+}
+.prompt-input-container input.prompt-input:focus {
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+.prompt-results {
+  padding: 6px 0 0;
+}
+.suggestion-item,
+.prompt-results .suggestion-item {
+  border-radius: var(--md-shape-m);
+  margin-inline: 2px;
+  padding-block: 8px;
+}
+.suggestion-item.is-selected,
+.prompt-results .suggestion-item.is-selected {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.suggestion-highlight {
+  color: var(--md-primary);
+  font-weight: 640;
+}
+.prompt-instructions {
+  border-top: none;
+  opacity: 0.8;
+}
+.suggestion-container {
+  border: none;
+  border-radius: var(--md-shape-l);
+  background-color: var(--md-surface-container);
+  box-shadow: var(--md-elev-2);
+  padding: 6px;
+  animation: you-menu-in var(--md-dur-m) var(--md-ease-decel);
+  transform-origin: top left;
+}
+.suggestion-container .suggestion-item {
+  border-radius: var(--md-shape-s);
+}
+
+/* Settings */
+.vertical-tab-header {
+  background-color: var(--md-surface-container-low);
+  padding-inline: 10px;
+}
+.vertical-tab-nav-item {
+  border-radius: var(--md-shape-full);
+  padding: 8px 16px;
+  margin-bottom: 2px;
+}
+.vertical-tab-nav-item:hover {
+  background-color: var(--md-hover);
+}
+.vertical-tab-nav-item.is-active {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 600;
+}
+.vertical-tab-header-group-title {
+  color: var(--md-primary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.vertical-tab-content-container,
+.vertical-tab-content {
+  background-color: var(--md-surface);
+}
+.setting-group .setting-items {
+  border: none;
+}
+.setting-item-heading .setting-item-name,
+.setting-group .setting-item-heading {
+  color: var(--md-primary);
+}
+.community-item {
+  border-radius: var(--md-shape-l);
+  border: none;
+  background-color: var(--md-surface-container);
+}
+.community-item:hover {
+  background-color: var(--md-surface-container-high);
+}
+.community-item.is-selected {
+  background-color: var(--md-secondary-container);
+}
+
+/* --------------------------------------------------------------------------
+   15. Menus, tooltips, notices
+   -------------------------------------------------------------------------- */
+.menu {
+  border: none;
+  border-radius: var(--md-shape-l);
+  background-color: var(--md-surface-container);
+  box-shadow: var(--md-elev-2);
+  padding: 6px;
+  animation: you-menu-in var(--md-dur-m) var(--md-ease-decel);
+  transform-origin: top left;
+}
+.menu-item {
+  border-radius: var(--md-shape-s);
+  padding: 7px 12px;
+  min-height: 34px;
+}
+.menu-item.selected:not(.is-disabled):not(.is-label),
+.menu-item:hover:not(.is-disabled):not(.is-label) {
+  background-color: var(--md-hover);
+}
+.menu-item.is-warning,
+.menu-item.is-warning .menu-item-icon {
+  color: var(--md-error);
+}
+.menu-item.is-warning:hover:not(.is-disabled) {
+  background-color: color-mix(in oklch, var(--md-error) 12%, transparent);
+}
+.menu-separator {
+  border-color: var(--md-outline-variant);
+  margin: 6px 10px;
+}
+
+.tooltip {
+  border-radius: var(--md-shape-s);
+  background-color: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  box-shadow: var(--md-elev-1);
+  font-weight: 500;
+  padding: 5px 10px;
+  animation: you-tooltip-in var(--md-dur-m) var(--md-ease-decel);
+}
+.tooltip .tooltip-arrow {
+  display: none;
+}
+
+body .notice-container .notice,
+body .notice {
+  border-radius: var(--md-shape-m);
+  background-color: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  border: 1px solid color-mix(in oklch, var(--md-on-surface) 8%, transparent);
+  box-shadow: var(--md-elev-3);
+  padding: 12px 18px;
+  font-weight: 500;
+  animation: you-snackbar-in var(--md-dur-l) var(--md-ease-decel);
+}
+body .notice :is(.notice-message, span, div, p) {
+  color: inherit;
+}
+.theme-light.theme-light .notice-container .notice {
+  background-color: var(--md-surface-container-lowest);
+}
+
+/* --------------------------------------------------------------------------
+   16. Editor content
+   -------------------------------------------------------------------------- */
+.inline-title,
+.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3,
+.markdown-rendered h4, .markdown-rendered h5, .markdown-rendered h6,
+.HyperMD-header {
+  letter-spacing: -0.01em;
+}
+.inline-title {
+  letter-spacing: -0.01em;
+}
+
+/* Inline code */
+.markdown-rendered :not(pre) > code,
+.cm-s-obsidian span.cm-inline-code {
+  background-color: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  border-radius: var(--md-shape-xs);
+  padding: 0.12em 0.4em;
+}
+
+/* Code blocks */
+.markdown-rendered pre {
+  background-color: var(--md-surface-container);
+  border: none;
+  border-radius: var(--md-shape-l);
+  padding: 16px 20px;
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  background-color: var(--md-surface-container);
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin {
+  border-top-left-radius: var(--md-shape-l);
+  border-top-right-radius: var(--md-shape-l);
+  padding-top: 10px;
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end {
+  border-bottom-left-radius: var(--md-shape-l);
+  border-bottom-right-radius: var(--md-shape-l);
+  padding-bottom: 10px;
+}
+.markdown-rendered pre .copy-code-button,
+.markdown-source-view.mod-cm6 .code-block-flair {
+  border-radius: var(--md-shape-full);
+  background-color: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+  box-shadow: none;
+}
+
+/* Blockquote */
+.markdown-rendered blockquote {
+  border-inline-start: 3px solid var(--blockquote-border-color);
+  border-radius: 2px;
+  padding-inline-start: 1.1em;
+}
+
+/* Highlight */
+.markdown-rendered mark,
+.cm-s-obsidian span.cm-highlight {
+  background-color: var(--text-highlight-bg);
+  color: var(--md-on-surface);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+/* Tags */
+a.tag,
+.cm-s-obsidian span.cm-hashtag {
+  font-weight: 500;
+  border: none;
+}
+
+/* Horizontal rule */
+.markdown-rendered hr {
+  border: none;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+/* Images & embeds */
+.markdown-rendered img:not([width]),
+.markdown-rendered img,
+.image-embed img {
+  border-radius: var(--md-shape-m);
+}
+.markdown-embed,
+.internal-embed.markdown-embed {
+  border-radius: var(--md-shape-l);
+  border: none;
+  background-color: var(--md-surface-container-low);
+  padding-inline: 18px;
+}
+.popover.hover-popover {
+  border: none;
+  border-radius: var(--md-shape-l);
+  background-color: var(--md-surface-container);
+  box-shadow: var(--md-elev-3);
+  animation: you-zoom-in var(--md-dur-m) var(--md-ease-decel);
+  overflow: hidden;
+}
+
+/* Tables */
+.markdown-rendered table,
+.markdown-source-view.mod-cm6 .cm-table-widget table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-m);
+  overflow: hidden;
+}
+.markdown-rendered th,
+.markdown-rendered td,
+.markdown-source-view.mod-cm6 .cm-table-widget th,
+.markdown-source-view.mod-cm6 .cm-table-widget td {
+  border: none;
+  border-bottom: 1px solid var(--md-outline-variant);
+  border-inline-end: 1px solid color-mix(in oklch, var(--md-outline-variant) 60%, transparent);
+}
+.markdown-rendered tr > :last-child,
+.markdown-source-view.mod-cm6 .cm-table-widget tr > :last-child {
+  border-inline-end: none;
+}
+.markdown-rendered tbody tr:last-child td,
+.markdown-source-view.mod-cm6 .cm-table-widget tbody tr:last-child td {
+  border-bottom: none;
+}
+.markdown-preview-view :is(td, th),
+.markdown-preview-view :is(td, th):is(:first-child, :last-child) {
+  padding: 7px 14px;
+}
+.markdown-source-view.mod-cm6 .cm-table-widget :is(td, th) .table-cell-wrapper,
+.markdown-source-view.mod-cm6 .cm-table-widget :is(td, th):is(:first-child, :last-child) .table-cell-wrapper {
+  padding: 7px 14px;
+}
+.markdown-rendered th,
+.markdown-source-view.mod-cm6 .cm-table-widget th {
+  background-color: var(--md-surface-container);
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+/* Properties */
+.metadata-container {
+  border-radius: var(--md-shape-l);
+}
+.metadata-container :is(input, .metadata-input-longtext),
+.metadata-container :is(input, .metadata-input-longtext):hover {
+  background-color: transparent;
+  box-shadow: none;
+}
+.metadata-container :is(input, .metadata-input-longtext):focus {
+  background-color: var(--md-field);
+  box-shadow: none;
+}
+.metadata-properties-heading {
+  font-weight: 500;
+}
+.metadata-property:hover,
+.metadata-property:focus-within {
+  border-radius: var(--md-shape-s);
+}
+.multi-select-pill {
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   17. Callouts — tonal containers, one hue (errors use the error tone)
+   -------------------------------------------------------------------------- */
+.callout {
+  --callout-icon-color: var(--md-primary);
+  background-color: color-mix(in oklch, var(--md-primary) 9%, var(--md-surface-container-low));
+  border: none;
+  border-radius: var(--md-shape-l);
+  mix-blend-mode: normal;
+}
+.callout .callout-title {
+  color: var(--md-primary);
+  gap: 8px;
+}
+.callout .callout-icon,
+.callout .callout-icon .svg-icon {
+  color: var(--md-primary);
+}
+.callout .callout-title-inner {
+  font-weight: 600;
+}
+.callout .callout-content > :first-child { margin-top: 0.25em; }
+.callout .callout-content > :last-child { margin-bottom: 0.35em; }
+.callout .callout-content {
+  color: var(--md-on-surface);
+  animation: you-fade-down var(--md-dur-m) var(--md-ease-decel);
+}
+.callout .callout-fold .svg-icon {
+  transition: transform var(--md-dur-m) var(--md-ease-spring);
+}
+.callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"],
+  [data-callout="danger"], [data-callout="error"], [data-callout="bug"],
+  [data-callout="failure"], [data-callout="fail"], [data-callout="missing"]) {
+  background-color: color-mix(in oklch, var(--md-error) 11%, var(--md-surface-container-low));
+}
+.callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"],
+  [data-callout="danger"], [data-callout="error"], [data-callout="bug"],
+  [data-callout="failure"], [data-callout="fail"], [data-callout="missing"])
+  :is(.callout-title, .callout-icon, .callout-icon .svg-icon) {
+  color: var(--md-error);
+}
+.callout:is([data-callout="quote"], [data-callout="cite"], [data-callout="example"]) {
+  background-color: var(--md-surface-container);
+}
+.callout:is([data-callout="quote"], [data-callout="cite"], [data-callout="example"])
+  :is(.callout-title, .callout-icon, .callout-icon .svg-icon) {
+  color: var(--md-on-surface-variant);
+}
+
+/* --------------------------------------------------------------------------
+   18. Graph view — monochrome + seed
+   -------------------------------------------------------------------------- */
+.graph-view.color-fill { color: var(--md-on-surface-variant); }
+.graph-view.color-fill-focused { color: var(--md-primary); }
+.graph-view.color-fill-highlight { color: var(--md-primary); }
+.graph-view.color-fill-tag { color: color-mix(in oklch, var(--md-primary) 60%, var(--md-outline)); }
+.graph-view.color-fill-attachment { color: var(--md-outline); }
+.graph-view.color-fill-unresolved { color: var(--md-outline); }
+.graph-view.color-arrow { color: var(--md-outline); }
+.graph-view.color-circle { color: var(--md-primary); }
+.graph-view.color-line { color: var(--md-outline-variant); }
+.graph-view.color-line-highlight { color: var(--md-primary); }
+.graph-view.color-text { color: var(--md-on-surface); }
+.graph-controls {
+  border: none;
+  border-radius: var(--md-shape-l);
+  background-color: var(--md-surface-container);
+  box-shadow: var(--md-elev-1);
+}
+
+/* --------------------------------------------------------------------------
+   19. Scrollbars — thin floating pills
+   -------------------------------------------------------------------------- */
+body:not(.native-scrollbars) ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background-color: transparent;
+}
+body:not(.native-scrollbars) ::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--md-shape-full);
+  min-height: 40px;
+}
+body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:hover,
+body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-active-thumb-bg);
+  border-width: 3px;
+}
+body:not(.native-scrollbars) ::-webkit-scrollbar-track,
+body:not(.native-scrollbars) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   20. Motion — view transitions
+   -------------------------------------------------------------------------- */
+/* Switching / opening a note: a short, cheap fade (no transform on big layers,
+   nothing on graph/canvas views so they appear instantly) */
+.workspace-leaf-content[data-type="markdown"] .markdown-reading-view,
+.workspace-leaf-content[data-type="markdown"] .markdown-source-view {
+  animation: you-fade var(--md-dur-s) var(--md-ease);
+}
+.search-result,
+.tree-item.search-result {
+  animation: you-fade-down var(--md-dur-m) var(--md-ease-decel);
+}
+.mod-root .workspace-tab-header.is-active .workspace-tab-header-inner {
+  animation: you-chip-in var(--md-dur-l) var(--md-ease-spring);
+}
+
+@keyframes you-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes you-fade-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes you-view-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes you-zoom-in {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes you-menu-in {
+  from { opacity: 0; transform: scale(0.94) translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes you-tooltip-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes you-snackbar-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes you-pop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes you-chip-in {
+  from { transform: scaleX(0.82); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { --you-motion: 0.01; }
+}
+
+/* --------------------------------------------------------------------------
+   21. Mobile touches
+   -------------------------------------------------------------------------- */
+body.is-mobile .workspace-drawer {
+  border-radius: 0 var(--md-shape-xl) var(--md-shape-xl) 0;
+  border: none;
+}
+body.is-mobile .workspace-drawer.mod-right {
+  border-radius: var(--md-shape-xl) 0 0 var(--md-shape-xl);
+}
+body.is-mobile .mobile-navbar-actions,
+body.is-mobile .mobile-toolbar {
+  border-radius: var(--md-shape-full);
+}
+
+/* --------------------------------------------------------------------------
+   22. Velocity-style details (no glass)
+   -------------------------------------------------------------------------- */
+body {
+  --md-shape-l: 14px;
+  --md-shape-xl: 20px;
+  --md-card-radius: 14px;
+  --nav-item-radius: 12px;
+  --tab-radius: 8px;
+  --tab-radius-active: 8px;
+}
+
+/* Card: softer radius, no outline */
+body:not(.is-mobile):not(.you-no-shell) .mod-root .workspace-tabs .workspace-tab-container {
+  border-radius: var(--md-card-radius);
+  box-shadow: none;
+}
+
+/* Root tabs: wide rounded rectangles, centered title */
+body:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
+  flex: 0 1 240px;
+  max-width: 240px;
+  padding: 0 2px;
+}
+body:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container-inner {
+  align-items: center;
+  column-gap: 4px;
+}
+body:not(.is-mobile) .mod-root .workspace-tab-header-container .workspace-tab-header .workspace-tab-header-inner {
+  border-radius: 8px;
+  min-height: 34px;
+  background-color: color-mix(in oklch, var(--md-on-surface) 4%, transparent);
+  padding-inline: 10px 6px;
+}
+body:not(.is-mobile) .mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active):hover .workspace-tab-header-inner {
+  background-color: color-mix(in oklch, var(--md-on-surface) 7%, transparent);
+}
+body:not(.is-mobile) .mod-root .workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner,
+body:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-active) .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background-color: color-mix(in oklch, var(--md-on-surface) 10%, transparent);
+  color: var(--md-on-surface);
+}
+body:not(.is-mobile) .mod-root .workspace-tab-header-inner-title {
+  text-align: center;
+  font-weight: 500;
+}
+
+/* File explorer: rounded rectangles instead of pills */
+.tree-item-self,
+.nav-file-title,
+.nav-folder-title {
+  border-radius: 12px;
+}
+.tree-item-self.is-active,
+.nav-file-title.is-active,
+.nav-folder-title.is-active,
+body:not(.is-grabbing) .tree-item-self.is-active:hover,
+body:not(.is-grabbing) .nav-file-title.is-active:hover {
+  font-weight: 500;
+}
+
+/* Note title: light weight with a rounded rule underneath */
+.inline-title::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background-color: var(--md-outline-variant);
+}
+.inline-title {
+  color: color-mix(in oklch, var(--md-on-surface) 85%, var(--md-primary));
+  text-indent: -0.035em;
+}
+
+/* Headings: clear hierarchy, tight tracking, calmer lower levels */
+body {
+  --h1-size: 1.85em; --h1-weight: 650; --h1-line-height: 1.2;
+  --h2-size: 1.45em; --h2-weight: 630; --h2-line-height: 1.25;
+  --h3-size: 1.2em;  --h3-weight: 620; --h3-line-height: 1.3;
+  --h4-size: 1.05em; --h4-weight: 620;
+  --h5-size: 0.95em; --h5-weight: 620;
+  --h6-size: 0.78em; --h6-weight: 680;
+}
+.markdown-rendered h1, .cm-s-obsidian .cm-line.HyperMD-header-1 { letter-spacing: -0.025em; }
+.markdown-rendered h2, .cm-s-obsidian .cm-line.HyperMD-header-2 { letter-spacing: -0.02em; }
+.markdown-rendered h3, .cm-s-obsidian .cm-line.HyperMD-header-3 { letter-spacing: -0.012em; }
+.markdown-rendered :is(h1, h2, h3, h4),
+.cm-s-obsidian .cm-line:is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4) {
+  color: var(--md-on-surface);
+}
+.markdown-rendered h5,
+.cm-s-obsidian .cm-line.HyperMD-header-5 {
+  color: var(--md-on-surface-variant);
+}
+.markdown-rendered h6,
+.cm-s-obsidian .cm-line.HyperMD-header-6 {
+  color: var(--md-outline);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+/* Fade the # markers so headings read as text */
+.cm-s-obsidian .cm-formatting-header {
+  color: var(--md-outline);
+  opacity: 0.55;
+  font-weight: 400;
+}
+/* More air above a heading than below it */
+.markdown-rendered :is(h1, h2) { margin-top: 1.5em; margin-bottom: 0.45em; }
+.markdown-rendered :is(h3, h4, h5, h6) { margin-top: 1.3em; margin-bottom: 0.35em; }
+.markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-2) { padding-top: 0.9em; padding-bottom: 0.2em; }
+.markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6) { padding-top: 0.7em; padding-bottom: 0.1em; }
+
+/* Completed tasks: struck through and faded */
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task]:not([data-task=" "]),
+.markdown-rendered li.task-list-item.is-checked {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklch, var(--md-outline) 80%, transparent);
+  text-decoration-thickness: 1.5px;
+  color: var(--md-outline);
+  transition: color var(--md-dur-m) var(--md-ease);
+}
+
+/* Lists: dashes instead of dots */
+body:not(.is-mobile) .list-bullet::after,
+body.is-mobile .list-bullet::after,
+.markdown-rendered .list-bullet::after {
+  width: 0.75rem;
+  height: 0.125rem;
+  border-radius: 1rem;
+  background-color: var(--md-outline);
+  transform: translateX(-0.125rem);
+}
+
+/* Tasks: circles */
+input[type="checkbox"]:not(.checkbox-container input) {
+  border-radius: 50%;
+}
+
+/* Links: plain text color, external ones underlined */
+.theme-dark.theme-dark:not(.you-dynamic),
+.theme-light.theme-light:not(.you-dynamic) {
+  --link-color: var(--md-on-surface);
+  --link-color-hover: var(--md-primary);
+  --link-external-color: var(--md-on-surface);
+  --link-external-color-hover: var(--md-primary);
+  --link-external-decoration: underline;
+  --link-weight: 500;
+  --tag-background: color-mix(in oklch, var(--md-on-surface) 10%, transparent);
+  --tag-background-hover: color-mix(in oklch, var(--md-on-surface) 15%, transparent);
+  --tag-color: var(--md-on-surface);
+  --tag-color-hover: var(--md-on-surface);
+  --pill-background: color-mix(in oklch, var(--md-on-surface) 10%, transparent);
+  --pill-color: var(--md-on-surface);
+  --code-background: color-mix(in oklch, var(--md-on-surface) 6%, transparent);
+}
+.cm-s-obsidian span.cm-hmd-internal-link,
+.markdown-rendered a.internal-link {
+  font-weight: 500;
+}
+.cm-s-obsidian span.cm-url,
+.markdown-rendered a.external-link {
+  text-underline-offset: 2px;
+}
+
+/* Status bar: quiet until hovered (no blur) */
+body:not(.is-mobile) .status-bar {
+  background-color: transparent;
+  opacity: 0.4;
+  transition: opacity var(--md-dur-m) var(--md-ease), background-color var(--md-dur-m) var(--md-ease);
+}
+body:not(.is-mobile) .status-bar:hover {
+  opacity: 1;
+  background-color: var(--md-surface-container-high);
+}
+
+/* View header: show the note title next to the arrows */
+body:not(.is-mobile) .view-header-title-container {
+  opacity: 1;
+}
+body:not(.is-mobile) .view-header-title {
+  color: var(--md-on-surface);
+  font-weight: 500;
+}
+
+/* Inline code: flat, subtle */
+.markdown-rendered :not(pre) > code,
+.cm-s-obsidian span.cm-inline-code {
+  background-color: var(--code-background);
+}
+.markdown-rendered pre,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  background-color: var(--code-background);
+}
+
+/* Callouts in the neutral palette */
+body:not(.you-dynamic) .callout {
+  background-color: color-mix(in oklch, var(--md-on-surface) 6%, transparent);
+}
+body:not(.you-dynamic) .callout:is([data-callout="warning"], [data-callout="caution"], [data-callout="attention"],
+  [data-callout="danger"], [data-callout="error"], [data-callout="bug"],
+  [data-callout="failure"], [data-callout="fail"], [data-callout="missing"]) {
+  background-color: color-mix(in oklch, var(--md-error) 12%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   23. Container transform: menus grow out of the pressed button
+       (needs the "Minimal You Motion" plugin, which measures the button;
+       without it menus use the simple scale-in from section 15)
+   -------------------------------------------------------------------------- */
+body {
+  --md-ease-emph: cubic-bezier(0.2, 0, 0, 1);
+  --you-morph-dur: calc(340ms * var(--you-motion));
+}
+
+.menu.you-morph {
+  animation: you-morph var(--you-morph-dur) var(--md-ease-emph) both;
+  transform-origin: var(--you-ox, left) var(--you-oy, top);
+  pointer-events: none; /* nothing (submenus, hover) can open while it morphs */
+}
+.menu.you-morph :is(.menu-item, .menu-separator) {
+  animation: you-menu-item-in calc(170ms * var(--you-motion)) var(--md-ease-decel) both;
+  animation-delay: calc((40ms + min(var(--you-i, 0), 10) * 12ms) * var(--you-motion));
+}
+
+@keyframes you-morph {
+  0% {
+    transform: translate(var(--you-tx, 0px), var(--you-ty, 0px));
+    clip-path: inset(var(--you-it, 0px) var(--you-ir, 0px) var(--you-ib, 0px) var(--you-il, 0px) round var(--you-r, 10px));
+    background-color: color-mix(in oklch, var(--md-on-surface) 12%, var(--menu-background));
+  }
+  35% {
+    background-color: var(--menu-background);
+  }
+  100% {
+    transform: none;
+    /* extends past the box so the shadow is never cut off at the end */
+    clip-path: inset(-32px round calc(var(--md-shape-l) + 32px));
+    background-color: var(--menu-background);
+  }
+}
+@keyframes you-menu-item-in {
+  from { opacity: 0; transform: translateY(calc(-6px * var(--you-dir, 1))); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Context-menu target in the file list: no ring/plate at all, only real selection shows */
+body .tree-item-self.has-focus,
+body .nav-file-title.has-focus,
+body .nav-folder-title.has-focus,
+body .workspace-leaf.mod-active .tree-item-self.has-focus,
+body .workspace-leaf.mod-active .nav-file-title.has-focus {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   25. Sliding selection indicator (with the Minimal You Motion plugin):
+       the highlight is drawn by a pseudo-element the plugin animates
+       from the previously selected item to the new one.
+   -------------------------------------------------------------------------- */
+body.you-motion-plugin .tree-item-self.is-active,
+body.you-motion-plugin:not(.is-grabbing) .tree-item-self.is-active:hover,
+body.you-motion-plugin .nav-file-title.is-active,
+body.you-motion-plugin .vertical-tab-nav-item.is-active,
+body.you-motion-plugin .suggestion-item.is-selected,
+body.you-motion-plugin .prompt-results .suggestion-item.is-selected,
+body.you-motion-plugin .menu-item.selected:not(.is-disabled):not(.is-label),
+body.you-motion-plugin .menu-item:hover:not(.is-disabled):not(.is-label) {
+  background-color: transparent !important;
+  position: relative;
+  isolation: isolate;
+}
+body.you-motion-plugin .tree-item-self.is-active::after,
+body.you-motion-plugin .vertical-tab-nav-item.is-active::before,
+body.you-motion-plugin .suggestion-item.is-selected::before,
+body.you-motion-plugin .menu-item.selected:not(.is-disabled):not(.is-label)::before,
+body.you-motion-plugin .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+body.you-motion-plugin .tree-item-self.is-active::after,
+body.you-motion-plugin .vertical-tab-nav-item.is-active::before,
+body.you-motion-plugin .suggestion-item.is-selected::before {
+  background-color: var(--md-secondary-container);
+}
+body.you-motion-plugin .menu-item.selected:not(.is-disabled):not(.is-label)::before {
+  background-color: var(--md-hover);
+}
+body.you-motion-plugin .menu-item.is-warning.selected::before {
+  background-color: color-mix(in oklch, var(--md-error) 12%, transparent);
+}
+
+/* Tabs: the inner keeps the faint base tint, the indicator adds the rest */
+body.you-motion-plugin .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  background-color: color-mix(in oklch, var(--md-on-surface) 4%, transparent) !important;
+}
+body.you-motion-plugin .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner::before {
+  display: block !important;
+  background-color: color-mix(in oklch, var(--md-on-surface) 7%, transparent);
+}
+body.you-motion-plugin .mod-root .workspace-tab-header-inner-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the flying indicator replaces the old chip pop-in */
+body.you-motion-plugin .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner {
+  animation: none;
+}
+
+/* The selected item shows only the (glowing) plate: no own hover tint, no flash,
+   and the previously selected item lets go instantly */
+body.you-motion-plugin .mod-root .workspace-tab-header.is-active:hover .workspace-tab-header-inner {
+  background-color: color-mix(in oklch, var(--md-on-surface) 4%, transparent) !important;
+}
+body.you-motion-plugin :is(.tree-item-self, .vertical-tab-nav-item, .suggestion-item, .menu-item) {
+  transition-duration: 0ms, 120ms, 0ms, 0ms, 0ms, var(--md-dur-m);
+}
+
+/* After the container transform finished: never replay the default menu pop-in */
+.menu.you-morphed,
+.menu.you-morphed :is(.menu-item, .menu-separator) {
+  animation: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   26. Round icon buttons: "more", header actions, file-tree actions,
+       ribbon and the sidebar switcher (files / search / bookmarks)
+   -------------------------------------------------------------------------- */
+body :is(.view-action, .nav-action-button, .side-dock-ribbon-action,
+  .sidebar-toggle-button .clickable-icon, .workspace-tab-header-new-tab .clickable-icon,
+  .workspace-tab-header-tab-list .clickable-icon, .view-header-nav-buttons button,
+  .modal-close-button, .menu-item-icon-button).clickable-icon,
+body .view-header-nav-buttons button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+}
+body :is(.mod-left-split, .mod-right-split) .workspace-tab-header,
+body :is(.mod-left-split, .mod-right-split) .workspace-tab-header .workspace-tab-header-inner {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50% !important;
+}
+body :is(.mod-left-split, .mod-right-split) .workspace-tab-header .workspace-tab-header-inner {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body :is(.view-action, .nav-action-button, .side-dock-ribbon-action,
+  .sidebar-toggle-button .clickable-icon, .workspace-tab-header-new-tab .clickable-icon,
+  .workspace-tab-header-tab-list .clickable-icon, .modal-close-button).clickable-icon:hover,
+body .view-header-nav-buttons button:not([disabled]):hover,
+body :is(.mod-left-split, .mod-right-split) .workspace-tab-header:not(.is-active):hover {
+  background-color: color-mix(in oklch, var(--md-on-surface) 8%, transparent) !important;
+}
+body :is(.view-action, .nav-action-button, .side-dock-ribbon-action).clickable-icon:is(.is-active, :active),
+body .view-header-nav-buttons button:not([disabled]):active {
+  background-color: color-mix(in oklch, var(--md-on-surface) 12%, transparent) !important;
+}
